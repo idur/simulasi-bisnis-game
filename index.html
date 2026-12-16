@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simulasi Bisnis Cabang</title>
+<meta name="claude:search" content="Aplikasi simulasi bisnis cabang distribusi farmasi untuk workshop kepemimpinan: delapan tim mengelola cabang fiktif selama tiga ronde (kas dan piutang, tenaga penjualan, operasional dan CDOB). Ada layar tim untuk memilih keputusan, panel fasilitator untuk membuka ronde dan mode pembahasan, serta layar proyektor dengan timer, hasil dan leaderboard. Mirip business game atau management simulation untuk pelatihan.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--pn:light-dark(#fff,#221f1c);--ink:light-dark(#141210,#f1ede7);--mut:light-dark(#625d56,#a8a198);--ln:light-dark(#d3cec6,#3a3530);--ac:#c8371e;--ac2:light-dark(#f6ddd6,#4a2119);--ok:light-dark(#1d6b3a,#6fcf8f);--bad:light-dark(#b0261a,#ff8a78)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;margin:0 0 .4em;font-weight:800}
+h1{font-size:clamp(30px,4.4vw,52px)}h2{font-size:clamp(22px,2.6vw,32px)}h3{font-size:19px}
+p{margin:0 0 .8em}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;padding:8px 16px;border:2px solid var(--ink);background:var(--pn);border-radius:6px;cursor:pointer;font-weight:700}
+button.pri{background:var(--ac);border-color:var(--ac);color:#fff}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,label:focus-within{outline:3px solid var(--ac);outline-offset:2px}
+input[type=text],textarea,select{width:100%;padding:10px 12px;border:1px solid var(--ln);border-radius:6px;background:var(--pn)}
+textarea{min-height:84px;resize:vertical}
+header{background:var(--ink);color:var(--bg);padding:10px max(16px,calc(50% - 620px));display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header b{font-size:18px}header .sp{flex:1}
+header a{color:inherit}
+.chip{display:inline-block;padding:2px 10px;border-radius:99px;background:var(--ac);color:#fff;font-size:13px;font-weight:700}
+main{max-width:1240px;margin:0 auto;padding:20px 16px 60px}
+.panel{background:var(--pn);border:1px solid var(--ln);border-radius:8px;padding:18px;margin-bottom:16px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.mut{color:var(--mut)}.small{font-size:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.timer{font-size:clamp(40px,7vw,96px);font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+.timer.low{color:var(--ac)}
+.opt{display:block;border:2px solid var(--ln);border-radius:8px;padding:12px 14px;margin:8px 0;cursor:pointer;background:var(--pn)}
+.opt:has(input:checked){border-color:var(--ac);background:var(--ac2)}
+.opt input{margin-right:8px;accent-color:var(--ac)}
+.opt small{display:block;color:var(--mut);margin-left:26px}
+.ind{display:grid;grid-template-columns:8.5em minmax(0,1fr) 3em 3.5em;gap:8px;align-items:center;margin:6px 0;font-size:15px}
+.bar{height:14px;background:var(--ln);border-radius:7px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ink);border-radius:7px}
+.up{color:var(--ok);font-weight:700}.dn{color:var(--bad);font-weight:700}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--ln);font-variant-numeric:tabular-nums}
+th{font-size:14px;color:var(--mut);font-weight:500}
+td.n,th.n{text-align:right}
+.lead tr:first-child td{font-weight:800}
+.cls{display:inline-block;min-width:3.6em;text-align:center;padding:2px 8px;border-radius:5px;font-weight:800;font-size:14px;border:2px solid var(--ink)}
+.cls.U{background:var(--ac);border-color:var(--ac);color:#fff}.cls.A{background:var(--ink);color:var(--bg)}
+.card{border-left:6px solid var(--ac);background:var(--ac2);padding:14px 16px;border-radius:0 8px 8px 0;margin:12px 0}
+.teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.tm{border:2px solid var(--ln);border-radius:8px;padding:10px;font-weight:700;text-align:center}
+.tm.done{border-color:var(--ok);color:var(--ok)}
+.steps{display:flex;gap:4px;flex-wrap:wrap;margin:8px 0 14px}
+.steps span{font-size:13px;padding:4px 8px;border-radius:4px;background:var(--pn);border:1px solid var(--ln)}
+.steps span.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.steps span.past{opacity:.5}
+.dist{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:6px 12px;align-items:center;margin:8px 0}
+.dist .bar{height:26px;border-radius:4px}.dist .bar i{border-radius:4px;background:var(--ac);color:#fff;font-size:13px;font-weight:700;padding-left:8px;line-height:26px;min-width:24px}
+.home{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));margin-top:20px}
+.home a{display:block;background:var(--pn);border:2px solid var(--ink);border-radius:8px;padding:22px;color:inherit;text-decoration:none}
+.home a:hover{border-color:var(--ac)}
+.hero{background:var(--ink);color:var(--bg);padding:36px max(16px,calc(50% - 620px)) 30px}
+.hero .big{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:22px}
+.hero .big div{border-top:3px solid var(--ac);padding-top:8px}.hero .big b{display:block;font-size:30px}
+.proj main{max-width:1500px}.proj{font-size:19px}.proj .ind{font-size:18px}
+ul{padding-left:1.2em;margin:.3em 0 .8em}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:6px;z-index:9}
+.scroll{overflow-x:auto}
+@media(prefers-reduced-motion:no-preference){.bar i{transition:width .6s}}
+@media(max-width:600px){table{font-size:13px}.ind{grid-template-columns:6.5em minmax(0,1fr) 2.4em 3em;font-size:14px}}
+</style>
+</head>
+<body>
+<div id="app"><main><h1>Simulasi Bisnis Cabang</h1><p class="mut">Memuat…</p></main></div>
+<script>
+{
+/* ================= DATA ================= */
+const IND={L:'Laba',K:'Kas',S:'Layanan',C:'Kepatuhan CDOB',T:'Semangat tim'};
+const W={L:.25,K:.2,S:.2,C:.2,T:.15};
+const START={L:45,K:40,S:55,C:60,T:55};
+const NT=8;
+const INIT=[
+ {k:'I1',t:'Digitalisasi penagihan',d:'e-invoice, pengingat otomatis, dashboard aging piutang.',e:{L:-1,K:4}},
+ {k:'I2',t:'Retensi & coaching salesman',d:'Coaching rutin, jalur karier, insentif berbasis kinerja.',e:{L:-1,T:5}},
+ {k:'I3',t:'Segmentasi pelanggan & margin',d:'Prioritaskan segmen bermargin, rapikan diskon.',e:{L:4}},
+ {k:'I4',t:'Penguatan SOP & pelatihan CDOB',d:'Refresh SOP, simulasi deviasi suhu, audit internal.',e:{L:-1,C:5}},
+ {k:'I5',t:'Optimasi stok & rute armada',d:'Review stok lambat laku, rute pengiriman lebih efisien.',e:{K:3,S:2}},
+ {k:'I6',t:'Program key account',d:'PIC khusus RS dan apotek besar, review bulanan.',e:{L:-1,S:5}}
+];
+const AMB=[{v:60,b:3,t:'Realistis (≥ 60)'},{v:65,b:6,t:'Menantang (≥ 65)'},{v:70,b:9,t:'Ambisius (≥ 70)'}];
+const PROFILE=[['Omzet 2026','Rp61 M','tumbuh 4%, di bawah target 7%'],['Laba bersih','Rp0,9 M','margin 1,5%, tipis'],['Piutang','Rp14,2 M','DSO 85 hari, target 60'],['Stok','Rp9,6 M','Rp2 M lambat laku > 6 bulan'],['Tim','6 salesman, 9 staf gudang','beban rute tidak merata'],['Pelanggan','RS 38%, apotek 47%, PBF/lainnya 15%','3 RS besar = 26% omzet']];
+const R={
+1:{t:'Kas & Piutang',per:'Januari–April 2027',
+ kasus:'RS Medika Utama, pelanggan terbesar (12% omzet), sudah 120 hari belum membayar tagihan Rp4,8 M. Bagian pembelian RS terus mengirim PO baru. Kas cabang menipis: dana belanja bulan depan hanya cukup untuk 70% kebutuhan stok. Dalam rapat, tim sales khawatir kehilangan RS bila pengiriman dihentikan, sementara admin keuangan mengingatkan bahwa aging piutang cabang sudah disorot kantor pusat.',
+ data:[['Piutang RS Medika Utama','Rp4,8 M, umur 120 hari'],['Histori bayar RS','Biasanya 75–90 hari'],['PO baru menunggu kirim','Rp1,1 M'],['DSO cabang','85 hari (target 60)']],
+ q1:{l:'Keputusan utama terhadap RS Medika Utama',o:[
+  {k:'A',t:'Tagih tegas dan hentikan pengiriman sampai ada pembayaran',d:'Melindungi kas, berisiko merusak hubungan dan kehilangan penjualan.',e:{L:-4,K:12,S:-10}},
+  {k:'B',t:'Negosiasi cicilan 3 bulan dengan jaminan, kirim terbatas',d:'Jalan tengah: kas masuk bertahap, layanan tetap jalan untuk obat kritis.',e:{L:2,K:10,S:3}},
+  {k:'C',t:'Tetap kirim normal, eskalasi ke direksi RS',d:'Menjaga penjualan dan hubungan, kas makin tertekan.',e:{L:4,K:-8,S:8}}]},
+ q2:{l:'Kebijakan limit kredit pelanggan baru',o:[
+  {k:'a',t:'Ketat: limit kecil, wajib histori bayar',e:{L:-3,K:4}},
+  {k:'b',t:'Moderat: limit sesuai segmen',e:{}},
+  {k:'c',t:'Longgar: kejar pertumbuhan omzet',e:{L:4,K:-5,S:2}}]},
+ kejutan:{t:'Kartu kejutan: RS sedang kesulitan likuiditas',x:'Kabar dari jaringan: RS Medika Utama sedang restrukturisasi utang bank. Sekitar 30% piutang berisiko macet.',e:{A:{},B:{K:-2,L:-1},C:{K:-6,L:-5}}},
+ kunci:'Penjualan yang tidak tertagih hanya memindahkan kas cabang ke pelanggan. Keputusan kredit yang baik dimulai dari data: aging, histori bayar, dan porsi omzet.',
+ tanya:['Apa akar masalah keterlambatan ini: proses penagihan kita, kondisi RS, atau kebijakan kredit?','Data apa yang kamu lihat sebelum memutuskan, dan data apa yang seharusnya kamu cari dulu?','Bagaimana menjaga hubungan dengan pelanggan besar tanpa mengorbankan kas cabang?'],
+ konsep:['Siklus kas (cash conversion cycle) dan DSO','Trade-off pertumbuhan omzet vs kesehatan kas','Analisis akar masalah sebelum memilih solusi']},
+2:{t:'Tenaga Penjualan',per:'Mei–Agustus 2027',
+ kasus:'Dua dari enam salesman mengundurkan diri bersamaan dan pindah ke kompetitor. Mereka memegang 35% outlet, sebagian besar apotek kecil dan menengah. Empat salesman yang tersisa sudah bekerja penuh dan mulai mengeluh soal beban rute. Kantor pusat meminta target semester tetap tercapai.',
+ data:[['Outlet tanpa salesman','142 outlet (35%)'],['Omzet outlet tersebut','Rp1,6 M per bulan'],['Waktu rekrut via agensi','3–5 minggu'],['Lembur salesman saat ini','8 jam/minggu']],
+ q1:{l:'Keputusan utama untuk mengisi kekosongan',o:[
+  {k:'A',t:'Rekrut cepat 2 salesman baru lewat agensi',d:'Kapasitas pulih, ada biaya rekrut dan masa adaptasi.',e:{L:-3,S:1,T:6}},
+  {k:'B',t:'Redistribusi rute ke 4 salesman + insentif lembur',d:'Hemat biaya, beban tim naik tajam.',e:{L:2,S:-4,T:-8}},
+  {k:'C',t:'Ubah model layanan: outlet kecil via telesales/order digital',d:'Salesman fokus ke akun bernilai besar. Butuh sistem dan data pelanggan yang siap.',e:{L:3,K:1,S:0,T:-2}}]},
+ q2:{l:'Cara memimpin tim yang tersisa',o:[
+  {k:'a',t:'Briefing terbuka, susun ulang target dan rute bersama',e:{T:7,S:1}},
+  {k:'b',t:'Tekan target individu agar omzet tidak turun',e:{L:2,T:-5}},
+  {k:'c',t:'Biarkan berjalan, fokus ke urusan lain',e:{T:-2,S:-1}}]},
+ kejutan:{t:'Kartu kejutan: kompetitor membajak salesman terbaikmu',x:'Kompetitor menawari salesman terbaikmu gaji 25% lebih tinggi. Tim dengan semangat rendah akan kehilangan satu orang lagi.'},
+ kunci:'Kapasitas tim adalah batasan nyata dari setiap rencana. Saat sumber daya berkurang, pemimpin harus memilih prioritas, lalu mengomunikasikannya agar tim tetap bergerak.',
+ tanya:['Outlet mana yang paling penting dilayani dan mana yang bisa dilayani dengan cara lain? Atas dasar apa?','Apa dampak pilihanmu ke semangat tim dalam 3 bulan ke depan?','Apakah kepergian 2 salesman ini sebenarnya gejala dari masalah yang lebih dalam?'],
+ konsep:['Alokasi sumber daya berdasarkan segmen dan nilai pelanggan','Kapasitas vs beban kerja dalam perencanaan','Kepemimpinan saat krisis: komunikasi dan keterlibatan tim']},
+3:{t:'Operasional & CDOB',per:'September–Desember 2027',
+ kasus:'AC ruang dingin gudang mati 6 jam pada malam hari. Data logger mencatat suhu naik ke 11°C (batas 2–8°C) untuk batch insulin dan vaksin senilai Rp350 juta. Besok pagi ada jadwal kirim batch tersebut ke 3 RS. Di saat yang sama, stok lambat laku Rp2 M menahan dana belanja, dan satu armada sedang rusak.',
+ data:[['Nilai batch terdampak','Rp350 jt (insulin & vaksin)'],['Durasi suhu di luar batas','6 jam, puncak 11°C'],['Pesanan RS besok','3 RS, ketepatan kirim jadi KPI'],['Stok lambat laku','Rp2 M, > 6 bulan']],
+ q1:{l:'Keputusan utama terhadap batch terdampak',o:[
+  {k:'A',t:'Karantina batch, lapor QA dan prinsipal, investigasi',d:'Patuh penuh. Pengiriman ke RS tertunda dan ada potensi kerugian.',e:{L:-3,C:14,S:-2}},
+  {k:'B',t:'Karantina dan ajukan retur/penggantian ke prinsipal',d:'Patuh, sambil menegosiasikan beban kerugian.',e:{L:-1,K:3,C:10,S:-1}},
+  {k:'C',t:'Tetap kirim, suhu "hanya sebentar" di luar batas',d:'Pengiriman tepat waktu, risiko kepatuhan dan keselamatan pasien.',e:{L:3,S:3,C:-25}}]},
+ q2:{l:'Penanganan stok lambat laku Rp2 M',o:[
+  {k:'a',t:'Promo bundling ke apotek',e:{K:5,L:-2}},
+  {k:'b',t:'Negosiasi tukar/retur ke prinsipal',e:{K:3}},
+  {k:'c',t:'Simpan dan tunggu permintaan naik',e:{K:-4}}]},
+ kejutan:{t:'Kartu kejutan: audit mendadak QA pusat',x:'Minggu berikutnya QA pusat datang untuk audit CDOB tanpa pemberitahuan. Semua catatan suhu dan dokumen penanganan deviasi diperiksa.',e:{A:{C:4,T:3},B:{C:2},C:{C:-15,L:-6,T:-4}}},
+ kunci:'Kepatuhan CDOB adalah syarat izin dan keselamatan pasien, bukan opsi. Tidak ada laba yang sepadan dengan produk tidak layak sampai ke pasien.',
+ tanya:['Apa yang membuat opsi "tetap kirim" terasa menggoda di lapangan?','Bagaimana kamu menjelaskan keterlambatan kepada RS tanpa kehilangan kepercayaan?','Sistem apa yang perlu ada agar kejadian seperti ini terdeteksi dan ditangani lebih cepat?'],
+ konsep:['Manajemen risiko: dampak x kemungkinan','Prinsip CDOB: rantai dingin dan penanganan deviasi','Keputusan etis di bawah tekanan target']}
+};
+const PH=[{r:0,s:'lobby',t:'Persiapan',m:0},{r:0,s:'read',t:'Briefing: profil cabang',m:5},{r:0,s:'plan',t:'Rencana bisnis 2027',m:10}];
+for(let r=1;r<=3;r++)PH.push({r,s:'read',t:`R${r}: baca kasus`,m:3},{r,s:'decide',t:`R${r}: keputusan`,m:10},{r,s:'result',t:`R${r}: hasil`,m:2},{r,s:'discuss',t:`R${r}: pembahasan`,m:10});
+PH.push({r:4,s:'debrief',t:'Debrief akhir',m:15});
+
+/* ================= STORE ================= */
+const docs={};let mode='lokal',db=null,bc=null;
+const LS='kftdsim:';
+try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith(LS))docs[k.slice(LS.length)]=JSON.parse(localStorage.getItem(k))}}catch(e){}
+try{bc=new BroadcastChannel('kftdsim');bc.onmessage=m=>{if(mode!=='lokal')return;docs[m.data.p]=m.data.d;render()}}catch(e){}
+function setDoc(p,d){docs[p]=d;
+ if(mode==='db'){db.doc(p).set(d).catch(e=>toast('Gagal menyimpan: '+e.message))}
+ else{try{localStorage.setItem(LS+p,JSON.stringify(d))}catch(e){}try{bc&&bc.postMessage({p,d})}catch(e){}}
+ render()}
+window.addEventListener('storage',e=>{if(mode==='lokal'&&e.key&&e.key.startsWith(LS)&&e.newValue){docs[e.key.slice(LS.length)]=JSON.parse(e.newValue);render()}});
+(async()=>{try{if(!window.claude||!window.claude.use)return;const d=await window.claude.use('db');if(!d)return;db=d;mode='db';
+ for(const k of Object.keys(docs))delete docs[k];
+ db.doc('game/state').onSnapshot(s=>{if(s.exists)docs['game/state']=s.data();render()},()=>{});
+ db.collection('subs').onSnapshot(q=>{for(const s of q.docs){const x=s.data();if(x&&x.team)docs['subs/t'+x.team]=x}render()},()=>{});
+ render()}catch(e){}})();
+
+const G=()=>docs['game/state']||{sid:'s0',pi:0,end:0,left:0,paused:true,names:{}};
+const sub=t=>{const s=docs['subs/t'+t];return s&&s.sid===G().sid?s:{team:t,sid:G().sid}};
+function saveSub(t,patch){setDoc('subs/t'+t,{...sub(t),...patch,team:t,sid:G().sid,at:Date.now()})}
+function setGame(patch){setDoc('game/state',{...G(),...patch})}
+const tname=t=>(G().names||{})[t]||('Tim '+t);
+
+/* ================= ENGINE ================= */
+const clamp=v=>Math.max(0,Math.min(100,v));
+function addE(v,e,log,label){const parts=[];for(const k in e){if(!e[k])continue;v[k]+=e[k];parts.push(k)}if(parts.length)log.push({label,e})}
+function revealed(){const p=G().pi;let n=0;for(let r=1;r<=3;r++){const i=PH.findIndex(x=>x.r===r&&x.s==='result');if(p>=i)n=r}return n}
+function sim(t,upTo){const s=sub(t),plan=s.plan||{ini:[]},ini=plan.ini||[];const v={...START};const hist=[{...v}],logs={};
+ for(let r=1;r<=upTo;r++){const log=logs[r]=[];const d=s['r'+r]||{};
+  if(r===1)for(const k of ini){const I=INIT.find(x=>x.k===k);addE(v,I.e,log,'Inisiatif: '+I.t)}
+  const q1=R[r].q1.o.find(o=>o.k===d.a),q2=R[r].q2.o.find(o=>o.k===d.b);
+  if(q1)addE(v,q1.e,log,'Keputusan: '+q1.t);else addE(v,{L:-2,K:-2,S:-2,T:-4},log,'Tidak ada keputusan utama');
+  if(q2)addE(v,q2.e,log,q2.t);
+  const has=k=>ini.includes(k),a=d.a;
+  {const op={L:3+(v.T>=60?2:0)+(v.S>=60?2:0),S:1};addE(v,op,log,'Operasi rutin periode ini'+(op.L>3?' (didorong tim & layanan yang sehat)':''))}
+  if(r===1){if(has('I1'))addE(v,{K:3},log,'Bonus inisiatif digitalisasi penagihan');
+   if(has('I6')&&a==='A')addE(v,{S:5},log,'Key account meredam dampak stop kirim');
+   let ke={...(R[1].kejutan.e[a]||{K:-3,L:-2})};if(has('I6')&&a==='C')ke={K:-3,L:-2};addE(v,ke,log,'Kejutan: RS kesulitan likuiditas'+(has('I6')&&a==='C'?' (diredam key account)':''))}
+  if(r===2){if(a==='C'){if(has('I1')||has('I3'))addE(v,{S:6,L:2},log,'Sistem & data pelanggan siap mendukung model baru');else addE(v,{S:-5},log,'Model baru tanpa sistem pendukung: outlet bingung')}
+   if(a==='B'&&has('I2'))addE(v,{T:4},log,'Coaching meredam kelelahan tim');
+   const tt=clamp(v.T);if(has('I2'))addE(v,{T:1},log,'Kejutan: salesman bertahan berkat program retensi');
+   else if(tt<50)addE(v,{S:-5,L:-3,T:-3},log,'Kejutan: satu salesman lagi pindah ke kompetitor');
+   else addE(v,{T:-1},log,'Kejutan: salesman sempat goyah tapi bertahan')}
+  if(r===3){if(has('I4'))addE(v,a==='C'?{C:3}:{C:5},log,'SOP & pelatihan CDOB memperkuat penanganan deviasi');
+   if(has('I5'))addE(v,{K:3,S:1},log,'Optimasi stok & armada');
+   const ke={...(R[3].kejutan.e[a]||{C:-6,T:-2})};if(a==='C'&&has('I4'))ke.C=Math.round(ke.C/2);addE(v,ke,log,'Kejutan: audit mendadak QA pusat')}
+  for(const k in v)v[k]=clamp(v[k]);hist.push({...v})}
+ return{hist,logs,plan,v}}
+function score(v){return Math.round(Object.keys(W).reduce((a,k)=>a+W[k]*v[k],0)*10)/10}
+function planBonus(plan,v){if(!plan||!plan.target||!plan.amb)return 0;const A=AMB.find(x=>x.v==plan.amb);return v[plan.target]>=A.v?A.b:0}
+function total(t,upTo){const s=sim(t,upTo);const base=score(s.v);const b=upTo===3?planBonus(s.plan,s.v):0;return{...s,base,bonus:b,sc:Math.round((base+b)*10)/10}}
+const cls=s=>s>=74?['U','Utama']:s>=64?['A','A']:s>=54?['B','B']:['C','C'];
+function board(upTo){return Array.from({length:NT},(_,i)=>i+1).map(t=>({t,...total(t,upTo),prev:upTo>0?total(t,upTo-1).sc:null})).sort((a,b)=>b.sc-a.sc)}
+
+/* ================= HELPERS ================= */
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sgn=n=>n>0?`<span class="up">+${n}</span>`:n<0?`<span class="dn">${n}</span>`:'<span class="mut">0</span>';
+const effTxt=e=>Object.keys(e).filter(k=>e[k]).map(k=>`${IND[k]} ${e[k]>0?'+':''}${e[k]}`).join(', ')||'tanpa dampak langsung';
+function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.append(d);setTimeout(()=>d.remove(),2600)}
+function tleft(){const g=G();if(g.paused)return g.left||0;return Math.max(0,Math.round((g.end-Date.now())/1000))}
+const fmt=s=>`${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+const ph=()=>PH[G().pi]||PH[0];
+function indBars(v,prev){return Object.keys(IND).map(k=>`<div class="ind"><span>${IND[k]}</span><div class="bar"><i style="width:${v[k]}%"></i></div><b>${v[k]}</b><span>${prev?sgn(v[k]-prev[k]):''}</span></div>`).join('')}
+function stepsBar(){const p=G().pi;return `<div class="steps">${PH.slice(1).map((x,i)=>`<span class="${i+1===p?'on':i+1<p?'past':''}">${esc(x.t)}</span>`).join('')}</div>`}
+function caseBlock(r){const c=R[r];return `<p class="mut">Ronde ${r} · ${c.per}</p><h2>${c.t}</h2><p>${c.kasus}</p><table><tbody>${c.data.map(d=>`<tr><td class="mut">${d[0]}</td><td><b>${d[1]}</b></td></tr>`).join('')}</tbody></table>`}
+function profileBlock(){return `<table><tbody>${PROFILE.map(p=>`<tr><td class="mut">${p[0]}</td><td><b>${p[1]}</b></td><td class="mut small">${p[2]}</td></tr>`).join('')}</tbody></table>`}
+function submitted(t,p){const s=sub(t);if(p.s==='plan')return !!(s.plan&&s.plan.target);return !!(s['r'+p.r]&&s['r'+p.r].a)}
+function teamGrid(p){return `<div class="teams">${Array.from({length:NT},(_,i)=>i+1).map(t=>{const ok=submitted(t,p);return `<div class="tm ${ok?'done':''}">${esc(tname(t))}<br><span class="small">${ok?'Sudah kirim':'Belum'}</span></div>`}).join('')}</div>`}
+function leaderTable(upTo,big){const b=board(upTo);return `<div class="scroll"><table class="lead"><thead><tr><th>#</th><th>Tim</th>${big?Object.keys(IND).map(k=>`<th class="n">${IND[k]}</th>`).join(''):''}<th class="n">Skor</th><th class="n">Δ</th><th>Kelas</th></tr></thead><tbody>${b.map((x,i)=>{const c=cls(x.sc);return `<tr><td>${i+1}</td><td>${esc(tname(x.t))}</td>${big?Object.keys(IND).map(k=>`<td class="n">${x.v[k]}</td>`).join(''):''}<td class="n"><b>${x.sc}</b>${x.bonus?` <span class="small up">(+${x.bonus} rencana)</span>`:''}</td><td class="n">${x.prev==null?'':sgn(Math.round((x.sc-x.prev)*10)/10)}</td><td><span class="cls ${c[0]}">${c[1]}</span></td></tr>`}).join('')}</tbody></table></div>`}
+function distBlock(r){const c=R[r];const cnt={},sc={};for(let t=1;t<=NT;t++){const a=(sub(t)['r'+r]||{}).a||'–';(cnt[a]=cnt[a]||[]).push(t)}
+ return c.q1.o.map(o=>{const ts=cnt[o.k]||[];const pct=Math.round(ts.length/NT*100);return `<div class="dist"><div><b>${o.k}.</b> ${o.t}<br><span class="small mut">Dampak dasar: ${effTxt(o.e)}</span></div><div><div class="bar"><i style="width:${Math.max(pct,ts.length?12:0)}%">${ts.length||''}</i></div><span class="small mut">${ts.map(tname).map(esc).join(', ')||'Tidak ada tim'}</span></div></div>`}).join('')+(cnt['–']?`<p class="small mut">Belum memutuskan: ${cnt['–'].map(tname).map(esc).join(', ')}</p>`:'')}
+function reasons(r){const rows=[];for(let t=1;t<=NT;t++){const d=sub(t)['r'+r]||{};if(d.why)rows.push(`<tr><td><b>${esc(tname(t))}</b></td><td>${esc(d.a||'')}</td><td>${esc(d.why)}</td></tr>`)}return rows.length?`<div class="scroll"><table><thead><tr><th>Tim</th><th>Opsi</th><th>Alasan</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`:'<p class="mut">Belum ada alasan tertulis.</p>'}
+function lessonBlock(r){const c=R[r];return `<div class="card"><b>Pelajaran kunci</b><p style="margin:.3em 0 0">${c.kunci}</p></div>`}
+
+/* ================= VIEWS ================= */
+const app=document.getElementById('app');
+function hdr(title){return `<header><b>Simulasi Bisnis Cabang</b><span class="chip">${esc(title)}</span><span class="sp"></span><span class="small">${esc(ph().t)}</span><a class="small" href="#">Menu</a></header>`}
+
+function vHome(){return `<section class="hero"><p>Branch Management Development Program · Prototipe</p><h1>Simulasi Bisnis Cabang</h1><p style="max-width:62ch">Delapan tim mengelola cabang distribusi farmasi fiktif yang sama selama tiga periode bisnis. Setiap ronde: baca kasus, putuskan, lihat dampaknya, lalu bahas bersama sebelum lanjut.</p>
+<div class="big"><div><b>105'</b>total durasi</div><div><b>3</b>ronde × 25 menit</div><div><b>8</b>tim, 6–7 orang</div><div><b>5</b>indikator kinerja</div></div></section>
+<main><div class="home">
+<a href="#fasilitator"><h2>Panel fasilitator</h2><p class="mut">Buka tahap, atur timer, pantau kiriman, masuk mode pembahasan, input cadangan.</p></a>
+<a href="#layar"><h2>Layar utama</h2><p class="mut">Untuk proyektor: kasus, countdown, hasil, perbandingan keputusan dan leaderboard.</p></a>
+<a href="#tim"><h2>Layar tim</h2><p class="mut">Untuk laptop/HP tiap tim: baca kasus, pilih keputusan, tulis alasan, lihat hasil.</p></a>
+</div><p class="small mut" style="margin-top:20px">Mode sinkron: <b>${mode==='db'?'online (antar perangkat)':'lokal (antar tab di browser ini)'}</b>. Kasus disusun dari pola umum distribusi farmasi, bukan data internal klien. Formula skor masih untuk uji coba.</p></main>`}
+
+/* ---- Facilitator ---- */
+let fTeam=1;
+function vFac(){const g=G(),p=ph(),t=tleft(),up=revealed();
+ let guide='';
+ if(p.s==='lobby')guide=`<h3>Persiapan</h3><p>Minta tiap tim membuka link yang sama di laptop/HP, memilih <b>Layar tim</b>, lalu memilih nomor tim. Nama tim bisa diubah di bawah.</p>`;
+ else if(p.r===0)guide=`<h3>${esc(p.t)}</h3><p>${p.s==='read'?'Jelaskan profil cabang di layar utama: laba tipis, kas terbatas, piutang tinggi. Tanyakan: "Apa 2 masalah terbesar cabang ini?"':'Tiap tim memilih 1 indikator fokus beserta tingkat ambisinya, lalu 3 dari 6 inisiatif. Ingatkan: target yang tercapai memberi bonus skor, target terlalu ambisius berisiko tidak tercapai.'}</p>`;
+ else if(p.r>=1&&p.r<=3){const c=R[p.r];guide=`<h3>Ronde ${p.r}: ${c.t}</h3>`+(p.s==='discuss'?`<p><b>Alur 10 menit:</b> 1–2 tim menjelaskan alasan (4'), kaitkan ke konsep (4'), tutup dengan pelajaran kunci (2').</p><p><b>Pertanyaan pemantik</b></p><ul>${c.tanya.map(q=>`<li>${q}</li>`).join('')}</ul><p><b>Konsep yang dikaitkan</b></p><ul>${c.konsep.map(q=>`<li>${q}</li>`).join('')}</ul>${lessonBlock(p.r)}`:p.s==='result'?`<p>Tampilkan hasil dan kartu kejutan. Biarkan tim membaca "mengapa angka berubah" di layar masing-masing.</p><div class="card"><b>${c.kejutan.t}</b><p style="margin:.3em 0 0">${c.kejutan.x}</p></div>`:`<p>${p.s==='read'?'Bacakan kasus. Minta tim mengidentifikasi akar masalah sebelum melihat opsi.':'Pantau kiriman. Dorong tim menulis alasan, karena alasan dipakai saat pembahasan.'}</p>`)}
+ else guide=`<h3>Debrief akhir</h3><ul><li>Umumkan peringkat dan kenaikan kelas cabang.</li><li>Tanyakan ke 2–3 tim: keputusan mana yang paling menentukan hasil?</li><li>Hubungkan dengan 3 kompetensi: membaca angka, menyusun rencana, memilih berdasarkan akar masalah.</li><li>Minta tiap peserta menulis 3 rencana aksi di layar tim.</li></ul>`;
+ const s=sub(fTeam),pr=p.r>=1&&p.r<=3?p.r:1;const d=s['r'+pr]||{};
+ return hdr('Fasilitator')+`<main>${stepsBar()}
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr))">
+<div class="panel"><p class="mut small">Tahap ${g.pi} dari ${PH.length-1}</p><h2>${esc(p.t)}</h2>
+<div class="timer ${t<60&&p.m?'low':''}" id="tmr">${fmt(t)}</div>
+<div class="row" style="margin-top:12px"><button id="prev" ${g.pi<=0?'disabled':''}>Kembali</button><button class="pri" id="next" ${g.pi>=PH.length-1?'disabled':''}>Lanjut: ${esc((PH[g.pi+1]||{}).t||'selesai')}</button></div>
+<div class="row" style="margin-top:10px"><button id="tp">${g.paused?'Mulai timer':'Jeda timer'}</button><button id="t1">+1 menit</button><button id="t0">Reset timer</button></div></div>
+<div class="panel">${guide}</div></div>
+${p.s==='plan'||p.s==='decide'?`<div class="panel"><h3>Status kiriman</h3>${teamGrid(p)}<div class="row" style="margin-top:12px"><button id="demo">Isi acak untuk tim yang belum (demo)</button></div></div>`:''}
+${up?`<div class="panel"><h3>Leaderboard setelah ronde ${up}</h3>${leaderTable(up,true)}</div>`:''}
+${p.s==='discuss'?`<div class="panel"><h3>Perbandingan keputusan</h3>${distBlock(p.r)}<h3 style="margin-top:14px">Alasan tim</h3>${reasons(p.r)}</div>`:''}
+<div class="panel"><h3>Input cadangan (jika tim tidak bisa memakai perangkat)</h3>
+<div class="row"><label>Tim <select id="ft" style="width:auto">${Array.from({length:NT},(_,i)=>`<option value="${i+1}" ${fTeam===i+1?'selected':''}>${esc(tname(i+1))}</option>`).join('')}</select></label><label>Ronde <select id="fr" style="width:auto">${[1,2,3].map(r=>`<option ${r===pr?'selected':''}>${r}</option>`).join('')}</select></label></div>
+<div class="grid" style="margin-top:10px"><label>Keputusan utama<select id="fa"><option value="">–</option>${R[pr].q1.o.map(o=>`<option value="${o.k}" ${d.a===o.k?'selected':''}>${o.k}. ${o.t}</option>`).join('')}</select></label>
+<label>Keputusan pendukung<select id="fb"><option value="">–</option>${R[pr].q2.o.map(o=>`<option value="${o.k}" ${d.b===o.k?'selected':''}>${o.k}. ${o.t}</option>`).join('')}</select></label></div>
+<div class="row" style="margin-top:10px"><button id="fsave">Simpan untuk ${esc(tname(fTeam))}</button></div></div>
+<div class="panel"><h3>Nama tim & sesi</h3><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">${Array.from({length:NT},(_,i)=>`<input type="text" data-nm="${i+1}" value="${esc((g.names||{})[i+1]||'')}" placeholder="Tim ${i+1}" aria-label="Nama tim ${i+1}">`).join('')}</div>
+<div class="row" style="margin-top:12px"><button id="nsave">Simpan nama tim</button><button id="reset">Mulai sesi baru (hapus semua keputusan)</button></div>
+<p class="small mut" style="margin-top:10px">Sinkron: ${mode==='db'?'online antar perangkat':'lokal: buka layar utama dan layar tim di tab lain pada browser yang sama'}.</p></div>
+</main>`}
+function goto(pi){const p=PH[pi];setGame({pi,paused:!p.m,left:p.m*60,end:Date.now()+p.m*60000})}
+function bindFac(){const g=G(),$=id=>document.getElementById(id);
+ $('next').onclick=()=>goto(Math.min(PH.length-1,g.pi+1));
+ $('prev').onclick=()=>goto(Math.max(0,g.pi-1));
+ $('tp').onclick=()=>{const l=tleft();g.paused?setGame({paused:false,end:Date.now()+l*1000}):setGame({paused:true,left:l})};
+ $('t1').onclick=()=>{const l=tleft()+60;setGame(g.paused?{left:l}:{end:Date.now()+l*1000})};
+ $('t0').onclick=()=>{const m=ph().m*60;setGame({left:m,end:Date.now()+m*1000})};
+ $('demo')&&($('demo').onclick=()=>demoFill());
+ $('ft').onchange=e=>{fTeam=+e.target.value;force()};
+ $('fr').onchange=()=>{const r=+$('fr').value;const d=sub(fTeam)['r'+r]||{};$('fa').innerHTML='<option value="">–</option>'+R[r].q1.o.map(o=>`<option value="${o.k}" ${d.a===o.k?'selected':''}>${o.k}. ${o.t}</option>`).join('');$('fb').innerHTML='<option value="">–</option>'+R[r].q2.o.map(o=>`<option value="${o.k}" ${d.b===o.k?'selected':''}>${o.k}. ${o.t}</option>`).join('')};
+ $('fsave').onclick=()=>{const r=+$('fr').value;const old=sub(fTeam)['r'+r]||{};saveSub(fTeam,{['r'+r]:{...old,a:$('fa').value,b:$('fb').value,why:old.why||'(diinput fasilitator)'}});toast('Tersimpan')};
+ $('nsave').onclick=()=>{const n={};document.querySelectorAll('[data-nm]').forEach(i=>{if(i.value.trim())n[i.dataset.nm]=i.value.trim().slice(0,24)});setGame({names:n});toast('Nama tim disimpan')};
+ $('reset').onclick=()=>{const b=$('reset');if(b.dataset.c){setDoc('game/state',{sid:'s'+Date.now(),pi:0,end:0,left:0,paused:true,names:g.names||{}});toast('Sesi baru dimulai')}else{b.dataset.c=1;b.textContent='Klik sekali lagi untuk konfirmasi';setTimeout(()=>{b.dataset.c='';b.textContent='Mulai sesi baru (hapus semua keputusan)'},4000)}}}
+function demoFill(){const p=ph(),pick=a=>a[Math.floor(Math.random()*a.length)];
+ for(let t=1;t<=NT;t++){if(submitted(t,p))continue;
+  if(p.s==='plan'){const ini=[...INIT].sort(()=>Math.random()-.5).slice(0,3).map(x=>x.k);saveSub(t,{plan:{target:pick(Object.keys(IND)),amb:pick(AMB).v,ini}})}
+  else{const c=R[p.r];saveSub(t,{['r'+p.r]:{a:pick(c.q1.o).k,b:pick(c.q2.o).k,why:pick(['Kas paling kritis saat ini','Menjaga hubungan pelanggan jangka panjang','Risiko terlalu besar bila diabaikan','Sesuai inisiatif yang kami pilih','Tim harus tetap solid'])}})}}
+ toast('Data demo terisi')}
+
+/* ---- Projector ---- */
+function vProj(){const p=ph(),t=tleft(),up=revealed();let body='';
+ const tm=p.m?`<div class="timer ${t<60?'low':''}" id="tmr">${fmt(t)}</div>`:'';
+ if(p.s==='lobby')body=`<div class="grid"><div><h1>Simulasi Bisnis Cabang</h1><p style="font-size:22px">Buka link yang sama di laptop/HP tim, pilih <b>Layar tim</b>, lalu pilih nomor tim kamu.</p></div><div class="panel"><h3>Tim yang sudah bergabung</h3><div class="teams">${Array.from({length:NT},(_,i)=>{const j=!!sub(i+1).joined;return `<div class="tm ${j?'done':''}">${esc(tname(i+1))}</div>`}).join('')}</div></div></div>`;
+ else if(p.r===0&&p.s==='read')body=`<div class="grid"><div><p class="mut">Kondisi awal 2026</p><h1>Cabang tumbuh, tapi napasnya pendek</h1><p>Omzet naik tipis, laba hanya 1,5%, dan piutang menahan kas. Tugas kalian: menaikkan kelas cabang dari <b>C</b> dalam tiga periode 2027.</p>${tm}</div><div class="panel">${profileBlock()}</div></div>`;
+ else if(p.s==='plan')body=`<div class="grid"><div><h1>Susun rencana bisnis 2027</h1><p>Pilih <b>1 indikator fokus</b> dengan tingkat ambisinya, lalu <b>3 dari 6 inisiatif</b>. Target yang tercapai di akhir memberi bonus skor.</p>${tm}</div><div class="panel"><h3>Kiriman tim</h3>${teamGrid(p)}</div></div>`;
+ else if(p.r>=1&&p.r<=3&&(p.s==='read'||p.s==='decide'))body=`<div class="grid" style="grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)"><div class="panel">${caseBlock(p.r)}</div><div>${tm}${p.s==='decide'?`<h3 style="margin-top:14px">Kiriman tim</h3>${teamGrid(p)}`:`<p class="mut" style="margin-top:14px">Baca kasus. Apa akar masalahnya?</p>`}</div></div>`;
+ else if(p.s==='result'){const c=R[p.r];body=`<div class="grid" style="grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)"><div class="panel"><h2>Hasil ronde ${p.r}: ${c.t}</h2>${leaderTable(up,true)}</div><div><div class="card"><h3>${c.kejutan.t}</h3><p style="margin:0">${c.kejutan.x}</p></div>${tm}</div></div>`}
+ else if(p.s==='discuss'){const c=R[p.r];body=`<p class="mut">Pembahasan ronde ${p.r}</p><h1>${c.t}: siapa memilih apa, dan apa dampaknya?</h1><div class="grid" style="grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)"><div class="panel">${distBlock(p.r)}<h3 style="margin-top:16px">Alasan tim</h3>${reasons(p.r)}</div><div>${tm}<div class="panel" style="margin-top:12px"><h3>Pertanyaan diskusi</h3><ul>${c.tanya.map(q=>`<li>${q}</li>`).join('')}</ul></div>${lessonBlock(p.r)}</div></div>`}
+ else{const b=board(3),w=b[0],c=cls(w.sc);body=`<p class="mut">Debrief akhir</p><h1>${esc(tname(w.t))} memimpin dengan skor ${w.sc} (kelas ${c[1]})</h1><div class="panel">${leaderTable(3,true)}</div><div class="grid"><div class="card"><b>Kelas cabang</b><br>C &lt; 54 · B 54–63 · A 64–73 · Utama ≥ 74</div><div class="card"><b>Renungkan</b><br>Keputusan mana yang paling menentukan hasil tim kalian? Apa yang akan kamu terapkan di cabang minggu depan?</div></div>${tm}`}
+ return `<div class="proj">${hdr('Layar utama')}<main>${stepsBar()}${body}</main></div>`}
+
+/* ---- Team ---- */
+let myTeam=+(location.hash.match(/tim-(\d)/)||[])[1]||0;
+try{if(!myTeam)myTeam=+sessionStorage.getItem('kftdsim-team')||0}catch(e){}
+function vTeam(){const p=ph();
+ if(!myTeam)return hdr('Layar tim')+`<main><h1>Pilih tim kamu</h1><div class="teams">${Array.from({length:NT},(_,i)=>`<button data-pick="${i+1}" style="min-height:64px">${esc(tname(i+1))}</button>`).join('')}</div></main>`;
+ const s=sub(myTeam),up=revealed(),tm=p.m?`<div class="timer ${tleft()<60?'low':''}" id="tmr" style="font-size:44px">${fmt(tleft())}</div>`:'';
+ let body='';
+ if(p.s==='lobby')body=`<h1>Halo, ${esc(tname(myTeam))}</h1><p>Tunggu fasilitator memulai simulasi. Layar ini akan berganti sendiri.</p><p class="small mut"><a href="#tim" data-unpick="1">Ganti tim</a></p>`;
+ else if(p.r===0&&p.s==='read')body=`<h2>Profil cabang 2026</h2>${tm}<div class="panel">${profileBlock()}</div><div class="panel"><h3>Indikator awal</h3>${indBars(START)}<p class="small mut">Kelas awal: C. Skor = Laba 25% + Kas 20% + Layanan 20% + CDOB 20% + Semangat tim 15%, ditambah bonus bila target rencana tercapai.</p></div>`;
+ else if(p.s==='plan'){const pl=s.plan||{ini:[]};body=`<h2>Rencana bisnis 2027</h2>${tm}<form id="planf"><div class="panel"><h3>1. Indikator fokus</h3>${Object.keys(IND).map(k=>`<label class="opt"><input type="radio" name="tg" value="${k}" ${pl.target===k?'checked':''}>${IND[k]} <small>Saat ini ${START[k]}</small></label>`).join('')}
+ <h3 style="margin-top:14px">2. Tingkat ambisi di akhir tahun</h3>${AMB.map(a=>`<label class="opt"><input type="radio" name="am" value="${a.v}" ${pl.amb==a.v?'checked':''}>${a.t} <small>Bonus +${a.b} bila tercapai</small></label>`).join('')}</div>
+ <div class="panel"><h3>3. Pilih tepat 3 inisiatif</h3>${INIT.map(i=>`<label class="opt"><input type="checkbox" name="ini" value="${i.k}" ${(pl.ini||[]).includes(i.k)?'checked':''}>${i.t}<small>${i.d} Dampak awal: ${effTxt(i.e)}.</small></label>`).join('')}</div>
+ <button class="pri" type="submit">${pl.target?'Perbarui rencana':'Kirim rencana'}</button> <span id="msg" class="small mut">${pl.target?'Rencana sudah terkirim. Masih bisa diubah sampai fasilitator menutup tahap ini.':''}</span></form>`}
+ else if(p.r>=1&&p.r<=3&&p.s==='read')body=`${tm}<div class="panel">${caseBlock(p.r)}</div><p class="mut">Diskusikan: apa akar masalahnya? Pilihan keputusan akan muncul saat fasilitator membuka tahap keputusan.</p>`;
+ else if(p.r>=1&&p.r<=3&&p.s==='decide'){const c=R[p.r],d=s['r'+p.r]||{};body=`${tm}<details class="panel"><summary><b>Baca ulang kasus</b></summary>${caseBlock(p.r)}</details><form id="decf"><div class="panel"><h3>${c.q1.l}</h3>${c.q1.o.map(o=>`<label class="opt"><input type="radio" name="a" value="${o.k}" ${d.a===o.k?'checked':''}><b>${o.k}.</b> ${o.t}<small>${o.d}</small></label>`).join('')}
+ <h3 style="margin-top:14px">${c.q2.l}</h3>${c.q2.o.map(o=>`<label class="opt"><input type="radio" name="b" value="${o.k}" ${d.b===o.k?'checked':''}>${o.t}</label>`).join('')}
+ <h3 style="margin-top:14px">Alasan singkat tim</h3><textarea name="why" maxlength="240" placeholder="Apa akar masalahnya dan mengapa opsi ini paling tepat?">${esc(d.why||'')}</textarea></div>
+ <button class="pri" type="submit">${d.a?'Perbarui keputusan':'Kirim keputusan'}</button> <span id="msg" class="small mut">${d.a?'Keputusan sudah terkirim. Masih bisa diubah sampai fasilitator menutup tahap ini.':''}</span></form>`}
+ else if(p.s==='result'||p.s==='discuss'){const r=p.r,x=total(myTeam,r),log=x.logs[r]||[],c=R[r];const rank=board(r).findIndex(b=>b.t===myTeam)+1;const cl=cls(x.sc);
+  body=`<h2>Hasil ronde ${r}: ${c.t}</h2>${tm}<div class="grid"><div class="panel"><p>Skor <b style="font-size:28px">${x.sc}</b> · peringkat ${rank} dari ${NT} · kelas <span class="cls ${cl[0]}">${cl[1]}</span></p>${indBars(x.hist[r],x.hist[r-1])}</div>
+  <div class="panel"><h3>Mengapa angkamu berubah</h3><table><tbody>${log.map(l=>`<tr><td>${esc(l.label)}</td><td class="small">${Object.keys(l.e).filter(k=>l.e[k]).map(k=>`${IND[k]} ${sgn(l.e[k])}`).join(', ')}</td></tr>`).join('')}</tbody></table></div></div>
+  <div class="card"><b>${c.kejutan.t}</b><p style="margin:.3em 0 0">${c.kejutan.x}</p></div>${p.s==='discuss'?lessonBlock(r):''}`}
+ else{const x=total(myTeam,3),cl=cls(x.sc),pl=x.plan||{};const A=AMB.find(a=>a.v==pl.amb);
+  body=`<h1>${esc(tname(myTeam))}: kelas <span class="cls ${cl[0]}">${cl[1]}</span></h1><div class="grid"><div class="panel"><p>Skor akhir <b style="font-size:28px">${x.sc}</b> (peringkat ${board(3).findIndex(b=>b.t===myTeam)+1})</p>${indBars(x.v,START)}<p class="small mut">Perubahan dibandingkan kondisi awal 2026.</p></div>
+  <div class="panel"><h3>Pencapaian rencana</h3>${pl.target?`<p>Fokus <b>${IND[pl.target]}</b>, target ≥ ${A.v}. Hasil akhir: <b>${x.v[pl.target]}</b>. ${x.bonus?`<span class="up">Tercapai, bonus +${x.bonus}</span>`:'<span class="dn">Belum tercapai</span>'}</p>`:'<p>Tim tidak mengirim rencana.</p>'}
+  <h3 style="margin-top:14px">Rencana aksi individu</h3><p class="small mut">Tulis 3 tindakan yang akan kamu terapkan di cabang. Tersimpan di perangkat ini saja.</p>${[1,2,3].map(i=>`<input type="text" data-ra="${i}" placeholder="Tindakan ${i}" style="margin:4px 0" aria-label="Tindakan ${i}">`).join('')}<button id="copy" style="margin-top:8px">Salin rencana aksi</button></div></div>`}
+ return hdr(tname(myTeam))+`<main>${body}</main>`}
+function bindTeam(){
+ document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{myTeam=+b.dataset.pick;try{sessionStorage.setItem('kftdsim-team',myTeam)}catch(e){}history.replaceState(null,'','#tim-'+myTeam);saveSub(myTeam,{joined:true});force()});
+ const u=document.querySelector('[data-unpick]');u&&(u.onclick=e=>{e.preventDefault();myTeam=0;try{sessionStorage.removeItem('kftdsim-team')}catch(e){}history.replaceState(null,'','#tim');force()});
+ const pf=document.getElementById('planf');pf&&(pf.onsubmit=e=>{e.preventDefault();const f=new FormData(pf),ini=f.getAll('ini');const m=document.getElementById('msg');
+  if(!f.get('tg')||!f.get('am')){m.textContent='Pilih indikator fokus dan tingkat ambisi.';return}if(ini.length!==3){m.textContent=`Pilih tepat 3 inisiatif (sekarang ${ini.length}).`;return}
+  saveSub(myTeam,{plan:{target:f.get('tg'),amb:+f.get('am'),ini}});toast('Rencana terkirim')});
+ const df=document.getElementById('decf');df&&(df.onsubmit=e=>{e.preventDefault();const f=new FormData(df),r=ph().r;const m=document.getElementById('msg');
+  if(!f.get('a')||!f.get('b')){m.textContent='Pilih keputusan utama dan keputusan pendukung.';return}
+  saveSub(myTeam,{['r'+r]:{a:f.get('a'),b:f.get('b'),why:String(f.get('why')||'').slice(0,240)}});toast('Keputusan terkirim')});
+ const ras=document.querySelectorAll('[data-ra]');ras.forEach(i=>{try{i.value=localStorage.getItem('kftdsim-ra'+i.dataset.ra)||''}catch(e){}i.oninput=()=>{try{localStorage.setItem('kftdsim-ra'+i.dataset.ra,i.value)}catch(e){}}});
+ const cp=document.getElementById('copy');cp&&(cp.onclick=()=>{const txt=[...ras].map((i,n)=>`${n+1}. ${i.value}`).join('\n');navigator.clipboard.writeText(txt).then(()=>toast('Tersalin'),()=>toast('Tidak bisa menyalin di sini'))})}
+
+/* ================= ROUTER ================= */
+let lastSig='';
+function route(){const h=location.hash.slice(1);return h==='fasilitator'?'f':h==='layar'?'p':h.startsWith('tim')?'t':'h'}
+function sig(v){const g=G();if(v==='t'){const p=ph();const own=JSON.stringify(sub(myTeam));const others=p.s==='result'||p.s==='discuss'||p.s==='debrief'?JSON.stringify(Object.keys(docs).filter(k=>k.startsWith('subs/')).map(k=>docs[k])):'';return [v,myTeam,g.pi,g.sid,JSON.stringify(g.names),p.s==='plan'||p.s==='decide'?own.replace(/"at":\d+/,''):own+others,mode].join('|')}
+ return [v,g.pi,g.sid,g.paused,JSON.stringify(g.names),JSON.stringify(Object.keys(docs).filter(k=>k.startsWith('subs/')).map(k=>docs[k])),mode,v==='f'?fTeam:''].join('|')}
+function render(){const v=route();const s=sig(v);
+ const ae=document.activeElement;if(s===lastSig)return tick();
+ if(v==='t'&&ae&&(ae.tagName==='TEXTAREA'||ae.type==='text')&&s.split('|').slice(0,4).join()===lastSig.split('|').slice(0,4).join())return tick();
+ if(v==='f'&&ae&&ae.dataset&&ae.dataset.nm!==undefined&&s.split('|')[2]===lastSig.split('|')[2])return tick();
+ lastSig=s;const y=scrollY;
+ app.innerHTML=v==='f'?vFac():v==='p'?vProj():v==='t'?vTeam():vHome();
+ if(v==='f')bindFac();if(v==='t')bindTeam();
+ if(lastView===v)scrollTo(0,y);lastView=v}
+let lastView='';
+function force(){lastSig='';render()}
+function tick(){const e=document.getElementById('tmr');if(e){const t=tleft();e.textContent=fmt(t);e.classList.toggle('low',t<60&&ph().m>0)}}
+window.addEventListener('hashchange',()=>{const m=location.hash.match(/tim-(\d)/);if(m)myTeam=+m[1];force();scrollTo(0,0)});
+setInterval(tick,500);
+render();
+}
+</script>
+</body>
+</html>
